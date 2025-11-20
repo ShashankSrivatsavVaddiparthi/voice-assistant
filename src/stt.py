@@ -12,7 +12,7 @@ model = WhisperModel(WHISPER_MODEL, device="cpu")
 
 # A timestamp generating utility to name files
 def timestamp():
-    return datetime.now().strftime("%Y%m%D_%H%M%S")
+    return datetime.now().strftime("%Y%m%d_%H%M%S")
 
 # Utilizing whisper's capabilities to transcribe audio
 def transcribe_audio(audio_path: str) -> str:

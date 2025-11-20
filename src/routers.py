@@ -2,12 +2,14 @@
 import os
 from fastapi import APIRouter, UploadFile, File
 from src.stt import timestamp, transcribe_audio, save_transcript
-from datetime import datetime
+from src.llm import run_llm, save_llm_output
+
 transcribe_router = APIRouter(tags=["Transcribe"])
+inference_router = APIRouter(tags=["Inference"])
 
 @transcribe_router.post("/transcribe")
 async def transcribe_endpoint(audio_file: UploadFile = File(...)):
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    ts = timestamp()
     audio_dir = os.path.join("data", "input", "audio")
     os.makedirs(audio_dir, exist_ok=True)
     audio_path = os.path.join(audio_dir, f"{ts}.wav")
@@ -16,6 +18,15 @@ async def transcribe_endpoint(audio_file: UploadFile = File(...)):
         f.write(await audio_file.read())
     
     text = transcribe_audio(audio_path)
-    save_transcript(text, ts)
+    path = save_transcript(text, ts)
 
-    return {"timestamp": ts, "text": text}
+    return {"timestamp": ts, "text": text, "path": path}
+
+@inference_router.post("/inference")
+async def inference_endpoint(text: str):
+    ts = timestamp()
+    
+    response = run_llm(text)
+    path = save_llm_output(response, ts)
+    
+    return {"timestamp": ts, "response": response, "path": path}

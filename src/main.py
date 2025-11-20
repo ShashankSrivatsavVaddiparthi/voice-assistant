@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from dotenv import load_dotenv
-from src.routers import transcribe_router
+from src.routers import transcribe_router, inference_router
 
 load_dotenv()
 
@@ -11,3 +11,4 @@ def root():
     return {"status": "ok"}
 
 app.include_router(transcribe_router)
+app.include_router(inference_router)
