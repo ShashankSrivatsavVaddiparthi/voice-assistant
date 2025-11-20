@@ -1,6 +1,5 @@
 # Imports
 import os
-from datetime import datetime
 from faster_whisper import WhisperModel
 from dotenv import load_dotenv
 
@@ -9,10 +8,6 @@ load_dotenv()
 # Load whisper model for speech to text transcription
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
 model = WhisperModel(WHISPER_MODEL, device="cpu")
-
-# A timestamp generating utility to name files
-def timestamp():
-    return datetime.now().strftime("%Y%m%d_%H%M%S")
 
 # Utilizing whisper's capabilities to transcribe audio
 def transcribe_audio(audio_path: str) -> str:

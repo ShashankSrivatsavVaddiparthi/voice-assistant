@@ -1,7 +1,6 @@
 # Imports
 import os
 import wave
-from datetime import datetime
 from piper import PiperVoice
 from dotenv import load_dotenv
 
@@ -10,9 +9,6 @@ load_dotenv()
 PIPER_MODEL_PATH = os.getenv("PIPER_MODEL_PATH")
 PIPER_CONFIG_PATH = os.getenv("PIPER_CONFIG_PATH")
 voice = PiperVoice.load(PIPER_MODEL_PATH, config_path=PIPER_CONFIG_PATH)
-
-def timestamp():
-    return datetime.now().strftime("%Y%m%d_%H%M%S")
 
 def synthesize_audio(text: str, ts: str) -> str:
     """synthesizes audio from text using Piper and saves it."""

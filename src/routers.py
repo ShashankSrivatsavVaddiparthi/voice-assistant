@@ -1,9 +1,10 @@
 # Imports
 import os
 from fastapi import APIRouter, UploadFile, File
-from src.stt import timestamp, transcribe_audio, save_transcript
+from src.stt import transcribe_audio, save_transcript
 from src.llm import run_llm, save_llm_output
 from src.tts import synthesize_audio
+from src.utils.time_utils import timestamp
 
 transcribe_router = APIRouter(tags=["Transcribe"])
 inference_router = APIRouter(tags=["Inference"])
