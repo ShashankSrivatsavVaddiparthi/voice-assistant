@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from dotenv import load_dotenv
-from src.routers import transcribe_router, inference_router, synthesize_router
+from src.routers import transcribe_router, inference_router, synthesize_router, chat_router
 
 load_dotenv()
 
@@ -13,3 +13,4 @@ def root():
 app.include_router(transcribe_router)
 app.include_router(inference_router)
 app.include_router(synthesize_router)
+app.include_router(chat_router)

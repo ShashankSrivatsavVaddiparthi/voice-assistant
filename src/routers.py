@@ -9,6 +9,8 @@ from src.utils.time_utils import timestamp
 transcribe_router = APIRouter(tags=["Transcribe"])
 inference_router = APIRouter(tags=["Inference"])
 synthesize_router = APIRouter(tags=["Synthesize"])
+chat_router = APIRouter(tags=["Chat"])
+
 
 @transcribe_router.post("/transcribe")
 async def transcribe_endpoint(audio_file: UploadFile = File(...)):
@@ -41,3 +43,34 @@ async def synthesize_endpoint(text: str):
     path = synthesize_audio(text, ts)
 
     return {"timestamp": ts, "path": path}
+
+@chat_router.post("/chat")
+async def chat_endpoint(audio_file: UploadFile = File(...)):
+    ts = timestamp()
+
+    # Transcribe and save audio
+    audio_dir = os.path.join("data", "input", "audio")
+    os.makedirs(audio_dir, exist_ok=True)
+    audio_input_path = os.path.join(audio_dir, f"{ts}.wav")
+
+    with open(audio_input_path, "wb") as f:
+        f.write(await audio_file.read())
+    
+    text = transcribe_audio(audio_input_path)
+    transcript_path = save_transcript(text, ts)
+
+    # Run transcribed audio through LLM
+    response = run_llm(text)
+    llm_output_path = save_llm_output(response, ts)
+
+    # Synthesize audio
+    audio_output_path = synthesize_audio(response, ts)
+
+    # Returns
+    return {
+        "timestamp": ts, 
+        "audio_input_path": audio_input_path, 
+        "transcript_path": transcript_path, 
+        "llm_output_text_path": llm_output_path, 
+        "audio_output_path": audio_output_path
+    }
