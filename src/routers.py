@@ -3,9 +3,11 @@ import os
 from fastapi import APIRouter, UploadFile, File
 from src.stt import timestamp, transcribe_audio, save_transcript
 from src.llm import run_llm, save_llm_output
+from src.tts import synthesize_audio
 
 transcribe_router = APIRouter(tags=["Transcribe"])
 inference_router = APIRouter(tags=["Inference"])
+synthesize_router = APIRouter(tags=["Synthesize"])
 
 @transcribe_router.post("/transcribe")
 async def transcribe_endpoint(audio_file: UploadFile = File(...)):
@@ -30,3 +32,11 @@ async def inference_endpoint(text: str):
     path = save_llm_output(response, ts)
     
     return {"timestamp": ts, "response": response, "path": path}
+
+@synthesize_router.post("/synthesize")
+async def synthesize_endpoint(text: str):
+    ts = timestamp()
+    
+    path = synthesize_audio(text, ts)
+
+    return {"timestamp": ts, "path": path}
