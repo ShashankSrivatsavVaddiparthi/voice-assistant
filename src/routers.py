@@ -1,6 +1,7 @@
 # Imports
 import os
 from fastapi import APIRouter, UploadFile, File
+from fastapi import Request
 from src.stt import transcribe_audio, save_transcript
 from src.llm import run_llm, save_llm_output
 from src.tts import synthesize_audio
@@ -37,15 +38,19 @@ async def inference_endpoint(text: str):
     return {"timestamp": ts, "response": response, "path": path}
 
 @synthesize_router.post("/synthesize")
-async def synthesize_endpoint(text: str):
+async def synthesize_endpoint(text: str, request: Request):
     ts = timestamp()
     
     path = synthesize_audio(text, ts)
+    relative_url = f"/audio/{ts}.wav"
 
-    return {"timestamp": ts, "path": path}
+    base = str(request.base_url).rstrip("/")
+    audio_url = f"{base}{relative_url}"
+
+    return {"timestamp": ts, "path": path, "audio_url": audio_url}
 
 @chat_router.post("/chat")
-async def chat_endpoint(audio_file: UploadFile = File(...)):
+async def chat_endpoint(request: Request, audio_file: UploadFile = File(...)):
     ts = timestamp()
 
     # Transcribe and save audio
@@ -66,11 +71,16 @@ async def chat_endpoint(audio_file: UploadFile = File(...)):
     # Synthesize audio
     audio_output_path = synthesize_audio(response, ts)
 
+    relative_url = f"/audio/{ts}.wav"
+    base = str(request.base_url).rstrip("/")
+    audio_url = f"{base}{relative_url}"
+
     # Returns
     return {
         "timestamp": ts, 
         "audio_input_path": audio_input_path, 
         "transcript_path": transcript_path, 
         "llm_output_text_path": llm_output_path, 
-        "audio_output_path": audio_output_path
+        "audio_output_path": audio_output_path, 
+        "audio_url": audio_url
     }
