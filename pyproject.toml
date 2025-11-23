@@ -3,7 +3,7 @@ name = "voice-assistant"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = "==3.11.12"
 dependencies = [
     "fastapi>=0.121.2",
     "faster-whisper>=1.2.1",
@@ -15,4 +15,8 @@ dependencies = [
     "sounddevice>=0.5.3",
     "soundfile>=0.13.1",
     "uvicorn>=0.38.0",
+    "gradio==4.20.1",
+    "pyaudio>=0.2.14",
+    "huggingface-hub<0.22.0",
+    "typer==0.9.0",
 ]
